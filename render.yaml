@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: claimshield-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: ENABLE_DEV_DOCS
+        value: "false"
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ALLOW_PREVIEW_UPGRADES
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false

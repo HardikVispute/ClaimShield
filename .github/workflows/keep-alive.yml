@@ -1,0 +1,22 @@
+name: Keep Backend Awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping backend health endpoint
+        env:
+          BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "BACKEND_HEALTH_URL repository variable is not set yet; skipping ping."
+            exit 0
+          fi
+          curl -fsS --max-time 25 "$BACKEND_HEALTH_URL"
+          echo ""
+          echo "Backend health check succeeded."

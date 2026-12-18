@@ -1,0 +1,221 @@
+@import "leaflet/dist/leaflet.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #faf9f7;
+    color: #18181b;
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean sleek scrollbars (replaces bulky desktop arrows inside mobile chat/lists) */
+.clean-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(24, 24, 27, 0.22) transparent;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.clean-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.clean-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.clean-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(24, 24, 27, 0.2);
+  border-radius: 9999px;
+}
+
+.clean-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Unified Minimalist Cartoonic Design System */
+.comic-card {
+  border: 2px solid #18181b;
+  border-radius: 1.25rem;
+  background-color: #ffffff;
+  box-shadow: 4px 4px 0px #18181b;
+}
+
+/* Responsive open surface: full-bleed on phones, crisp comic card on md+ */
+.comic-surface {
+  background-color: #ffffff;
+  border-top: 2px solid #18181b;
+  border-bottom: 2px solid #18181b;
+}
+
+@media (min-width: 768px) {
+  .comic-surface {
+    border: 2px solid #18181b;
+    border-radius: 1.25rem;
+    box-shadow: 4px 4px 0px #18181b;
+  }
+}
+
+.comic-card-sm {
+  border: 2px solid #18181b;
+  border-radius: 0.9rem;
+  background-color: #ffffff;
+  box-shadow: 3px 3px 0px #18181b;
+}
+
+.comic-btn {
+  border: 2px solid #18181b;
+  box-shadow: 3px 3px 0px #18181b;
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease;
+}
+
+.comic-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #18181b;
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1px 1px 0px #18181b;
+}
+
+.comic-pill {
+  border: 2px solid #18181b;
+  border-radius: 9999px;
+  box-shadow: 2px 2px 0px #18181b;
+}
+
+.comic-input {
+  border: 2px solid #18181b;
+  border-radius: 0.75rem;
+  background-color: #faf9f7;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.comic-input:focus {
+  background-color: #ffffff;
+  box-shadow: 2px 2px 0px #18181b;
+  outline: none;
+}
+
+/* Solid drawing depth alias */
+.paper-depth {
+  box-shadow: 4px 4px 0px #18181b;
+}
+
+/* Origin awareness + Doherty threshold (<100ms instant pointer-origin feedback) */
+.origin-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.origin-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    110px circle at var(--origin-x, 50%) var(--origin-y, 50%),
+    rgba(255, 255, 255, 0.22),
+    transparent 70%
+  );
+  transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.origin-surface:active::after {
+  opacity: 1;
+}
+
+.origin-surface-light::after {
+  background: radial-gradient(
+    110px circle at var(--origin-x, 50%) var(--origin-y, 50%),
+    rgba(24, 24, 27, 0.08),
+    transparent 70%
+  );
+}
+
+/* Leaflet real map minimalist cartoonic polish + strict stacking isolation */
+.claimshield-leaflet-container {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  font-family: inherit;
+  background: #e2e8f0;
+}
+
+.claimshield-leaflet-container .leaflet-tile-pane {
+  filter: saturate(1.12) contrast(1.03);
+}
+
+.claimshield-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #18181b !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-sheet {
+    max-width: 100% !important;
+    border: 1px solid #d4d4d8 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  .print-only-modal {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}
