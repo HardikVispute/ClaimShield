@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV !== "production";
+const isStaticExport =
+  process.env.CF_PAGES === "1" || process.env.STATIC_EXPORT === "1";
 
 const apiOrigin = process.env.NEXT_PUBLIC_API_URL
   ? process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")
@@ -9,6 +11,9 @@ const connectSources = [
   "'self'",
   "http://127.0.0.1:8000",
   "http://localhost:8000",
+  "https://*.onrender.com",
+  "https://*.hf.space",
+  "https://*.workers.dev",
   ...(apiOrigin ? [apiOrigin] : []),
 ].join(" ");
 
@@ -48,14 +53,18 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: { unoptimized: true },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  ...(isStaticExport
+    ? { output: "export" }
+    : {
+        async headers() {
+          return [
+            {
+              source: "/(.*)",
+              headers: securityHeaders,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;

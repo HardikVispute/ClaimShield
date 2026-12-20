@@ -28,24 +28,22 @@ ClaimShield helps Indian patients and families catch hospital billing overcharge
 
 ---
 
-## Zero-Card Free Deployment (GitHub + Vercel + Render + Always-On Keep-Alive)
+## Zero-Card Free Deployment (Cloudflare Pages + Render Free + Always-On Keep-Alive)
 
-1. **Push to GitHub:**
-   ```powershell
-   cd claimshield
-   gh auth login
-   gh repo create claimshield --public --source=. --remote=origin --push
-   ```
-2. **Backend (Render Free — no credit card required):**
-   - Open https://dashboard.render.com → **New → Blueprint** and select your GitHub repo (`render.yaml` is auto-detected).
-   - Set environment variables: `GEMINI_API_KEY` (use a fresh rotated key), `CORS_ORIGINS` (your Vercel URL), and optional `ADMIN_EMAILS`.
+1. **Backend (Render Free — no credit card required):**
+   - Open https://dashboard.render.com → **New → Blueprint** and select `HardikVispute/ClaimShield` (`render.yaml` is auto-detected).
+   - Set environment variables: `GEMINI_API_KEY` (use a fresh rotated key), `CORS_ORIGINS` (your Cloudflare Pages URL), and optional `ADMIN_EMAILS`.
    - *(Alternative: deploy `backend/Dockerfile` to **Hugging Face Spaces** free 16 GB RAM CPU Docker.)*
-3. **Frontend (Vercel Free — never sleeps, no credit card):**
-   - Open https://vercel.com/new → import your GitHub repo.
-   - Set **Root Directory** to `frontend`.
+2. **Frontend (Cloudflare Pages — Free, Unlimited Bandwidth, Never Sleeps, No Card):**
+   - Open https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git** → select `HardikVispute/ClaimShield`.
+   - Configure build settings:
+     - **Root directory:** `frontend`
+     - **Build command:** `npm run build`
+     - **Build output directory:** `out`
    - Add environment variable: `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com`.
-   - Deploy, then paste the live `https://<app>.vercel.app` URL into `CORS_ORIGINS` on Render.
-4. **Keep Backend Always Awake (Free):**
+   - *(Cloudflare automatically sets `CF_PAGES=1`, enabling Next.js static export + native edge security headers from `frontend/public/_headers`.)*
+   - Deploy, then paste the live `https://<your-app>.pages.dev` URL into `CORS_ORIGINS` on Render (and optionally set `CORS_ORIGIN_REGEX=^https://[a-z0-9-]+\.<your-app>\.pages\.dev$` for preview branches).
+3. **Keep Backend Always Awake (Free):**
    - In GitHub repo **Settings → Secrets and variables → Actions → Variables**, add:
      `BACKEND_HEALTH_URL=https://<your-render-service>.onrender.com/api/health`
    - The included `.github/workflows/keep-alive.yml` pings `/api/health` every 10 minutes automatically. *(You can also add a free 5-minute monitor on https://uptimerobot.com.)*
