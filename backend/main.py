@@ -2,6 +2,7 @@ import json
 import os
 import re
 import secrets
+import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -104,8 +105,17 @@ from services.security import (
 )
 from services.tinyfish_client import stream_tinyfish_verification
 
-VAULT_BILLS_DIR = Path(__file__).resolve().parent / "vault" / "bills"
-VAULT_DOCS_DIR = Path(__file__).resolve().parent / "vault" / "docs"
+_CUSTOM_VAULT_DIR = os.getenv("CLAIMSHIELD_VAULT_DIR", "").strip()
+_IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+if _CUSTOM_VAULT_DIR:
+    _VAULT_ROOT = Path(_CUSTOM_VAULT_DIR)
+elif _IS_VERCEL:
+    _VAULT_ROOT = Path(tempfile.gettempdir()) / "claimshield" / "vault"
+else:
+    _VAULT_ROOT = Path(__file__).resolve().parent / "vault"
+
+VAULT_BILLS_DIR = _VAULT_ROOT / "bills"
+VAULT_DOCS_DIR = _VAULT_ROOT / "docs"
 VAULT_BILLS_DIR.mkdir(parents=True, exist_ok=True)
 VAULT_DOCS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -148,7 +158,16 @@ cors_origins = [
     ).split(",")
     if o.strip() and o.strip() != "*"
 ]
+for _vercel_host_env in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _vh = os.getenv(_vercel_host_env, "").strip()
+    if _vh:
+        _origin = f"https://{_vh}"
+        if _origin not in cors_origins:
+            cors_origins.append(_origin)
 cors_origin_regex = os.getenv("CORS_ORIGIN_REGEX", "").strip() or None
+
+# Ensure SQLite tables exist immediately on serverless cold starts
+init_db()
 
 # Middleware executes last-added-first:
 # CORSMiddleware (outer) -> SecurityHeadersMiddleware -> RateLimitMiddleware (inner)

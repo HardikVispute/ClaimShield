@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, useDragControls } from "framer-motion";
 import { X } from "lucide-react";
+import { API_BASE } from "@/lib/api";
 import { UI_COPY, type Lang } from "@/lib/i18n";
 import {
   ANTICIPATION_HOVER,
@@ -16,9 +17,6 @@ import {
   type PointerOrigin,
 } from "@/lib/motion";
 import type { AuthResponse, SchemeType, UserProfile } from "@/types/audit";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
 
 interface AuthProfileModalProps {
   lang: Lang;

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Send } from "lucide-react";
+import { API_BASE } from "@/lib/api";
 import {
   ANTICIPATION_HOVER,
   EASE_ORGANIC,
@@ -12,9 +13,6 @@ import {
   SQUASH_TAP,
 } from "@/lib/motion";
 import type { AuditReport, ChatMsg } from "@/types/audit";
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
 
 interface BillChatBoxProps {
   report: AuditReport;

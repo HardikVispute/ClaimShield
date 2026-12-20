@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { AuthProfileModal } from "@/components/AuthProfileModal";
+import { API_BASE } from "@/lib/api";
 import type { PointerOrigin } from "@/lib/motion";
 import type {
   AuthResponse,
@@ -17,8 +18,7 @@ import type {
   UserProfile,
 } from "@/types/audit";
 
-export const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://127.0.0.1:8000";
+export { API_BASE };
 
 const TOKEN_KEY = "claimshield_session_token";
 const LANG_KEY = "claimshield_preferred_lang";

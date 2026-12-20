@@ -197,7 +197,10 @@ def validate_upload_bytes(
 
 def get_client_ip(request: Request) -> str:
     """Resolve client IP without blindly trusting spoofable X-Forwarded-For."""
-    trust_proxy = os.getenv("TRUST_PROXY", "false").strip().lower() == "true"
+    is_vercel = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+    trust_proxy = is_vercel or (
+        os.getenv("TRUST_PROXY", "false").strip().lower() == "true"
+    )
     if trust_proxy:
         xff = request.headers.get("x-forwarded-for", "")
         if xff:

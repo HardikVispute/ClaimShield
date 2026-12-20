@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import sqlite3
+import tempfile
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -24,7 +25,14 @@ from schemas import (
     UserProfile,
 )
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+_CUSTOM_DATA_DIR = os.getenv("CLAIMSHIELD_DATA_DIR", "").strip()
+_IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+if _CUSTOM_DATA_DIR:
+    DATA_DIR = Path(_CUSTOM_DATA_DIR)
+elif _IS_VERCEL:
+    DATA_DIR = Path(tempfile.gettempdir()) / "claimshield" / "data"
+else:
+    DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "claimshield.db"
 
