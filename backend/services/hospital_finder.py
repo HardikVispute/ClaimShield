@@ -1,3 +1,4 @@
+import asyncio
 import json
 import math
 from typing import Any, Optional
@@ -1202,22 +1203,33 @@ async def _fetch_live_osm_hospitals(
         return cached["items"]
 
     query = (
-        f'[out:json][timeout:4];'
+        f'[out:json][timeout:3];'
         f'(node["amenity"="hospital"](around:15000,{lat},{lon});'
         f'way["amenity"="hospital"](around:15000,{lat},{lon}););'
         f'out center 15;'
     )
     elements: list[dict[str, Any]] = []
-    async with httpx.AsyncClient(timeout=4.5) as client:
-        for endpoint in OVERPASS_MIRRORS:
-            try:
+
+    async def _query_mirror(endpoint: str) -> list[dict[str, Any]]:
+        try:
+            async with httpx.AsyncClient(timeout=3.2) as client:
                 resp = await client.post(endpoint, data={"data": query})
                 if resp.status_code == 200:
-                    elements = resp.json().get("elements", [])
-                    if elements:
-                        break
-            except Exception:
-                continue
+                    data = resp.json().get("elements", [])
+                    if isinstance(data, list):
+                        return data
+        except Exception:
+            pass
+        return []
+
+    mirror_results = await asyncio.gather(
+        *(_query_mirror(ep) for ep in OVERPASS_MIRRORS),
+        return_exceptions=True,
+    )
+    for res in mirror_results:
+        if isinstance(res, list) and res:
+            elements = res
+            break
 
     found: list[dict[str, Any]] = []
     seen_names: set[str] = set()
@@ -1437,7 +1449,7 @@ async def _maybe_gemini_guidance(
         },
     }
 
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    async with httpx.AsyncClient(timeout=6.0) as client:
         for model in GEMINI_MODELS:
             url, headers = gemini_target(api_key, model)
             try:
@@ -1499,6 +1511,11 @@ async def recommend_hospitals(
     rule, urgency = _infer_specialty(req)
     dept_key = rule["key"]
 
+    # Run Gemini triage guidance concurrently with geocoding & live hospital search
+    guidance_task = asyncio.create_task(
+        _maybe_gemini_guidance(req, rule, urgency, med)
+    )
+
     requested_city = (req.city or (med.city if med else "") or "").strip()
     matched_city_key = next(
         (k for k in CITY_CENTERS if k in requested_city.lower()),
@@ -1507,17 +1524,24 @@ async def recommend_hospitals(
 
     if req.latitude is not None and req.longitude is not None:
         center_lat, center_lon = req.latitude, req.longitude
-        rev_label = await _reverse_geocode(center_lat, center_lon)
+        rev_label, osm_items = await asyncio.gather(
+            _reverse_geocode(center_lat, center_lon),
+            _fetch_live_osm_hospitals(center_lat, center_lon, "Your Area", dept_key),
+        )
         default_city_name = (rev_label.split(",")[0].strip() if rev_label else "Your Area")
         location_label = rev_label or f"Near ({center_lat:.3f}, {center_lon:.3f})"
+        if default_city_name != "Your Area":
+            osm_items = [
+                {**item, "city": default_city_name}
+                if item.get("city") == "Your Area"
+                else item
+                for item in osm_items
+            ]
 
         curated_nearby = [
             h for h in HOSPITAL_DIRECTORY
             if _haversine_km(center_lat, center_lon, h["lat"], h["lon"]) <= 30.0
         ]
-        osm_items = await _fetch_live_osm_hospitals(
-            center_lat, center_lon, default_city_name, dept_key
-        )
         if curated_nearby and osm_items:
             pool = _merge_curated_and_osm(curated_nearby, osm_items)
             source = "live_osm_plus_curated"
@@ -1658,9 +1682,7 @@ async def recommend_hospitals(
             )
         )
 
-    summary_en, summary_hi, questions, powered_by = await _maybe_gemini_guidance(
-        req, rule, urgency, med
-    )
+    summary_en, summary_hi, questions, powered_by = await guidance_task
     profile_notes = _build_profile_notes(med, user, req.lang)
 
     return HospitalRecommendResponse(
