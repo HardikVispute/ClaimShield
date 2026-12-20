@@ -393,11 +393,53 @@ export function AuditReportView({
                   <p className="text-4xl font-black leading-none tracking-tight text-zinc-900 tabular-nums sm:text-5xl md:text-6xl">
                     {formatINR(animatedSavings)}
                   </p>
-                  <p className="mt-3 text-sm font-semibold leading-snug text-zinc-800 sm:text-base">
+                  <p className="mt-3 text-sm font-medium leading-snug text-zinc-800 sm:text-base">
                     {lang === "hi"
-                      ? `हमें ${flaggedItems.length} ज़्यादा या गलत चार्ज मिले। भुगतान करने से पहले अस्पताल से नया संशोधित बिल मांगें।`
-                      : `We found ${flaggedItems.length} extra or unfair ${flaggedItems.length === 1 ? "charge" : "charges"}. Ask the hospital to revise this bill before you pay.`}
+                      ? `हमें ${flaggedItems.length} ज़्यादा या गलत चार्ज मिले। भुगतान से पहले नया बिल मांगें।`
+                      : `We found ${flaggedItems.length} extra or unfair ${flaggedItems.length === 1 ? "charge" : "charges"}. Ask the hospital to revise this bill before paying.`}
                   </p>
+
+                  {/* Critical Billing-Desk CTAs right inside the hero */}
+                  <div className="no-print mt-5 flex flex-wrap gap-2.5">
+                    <motion.button
+                      type="button"
+                      disabled={downloadingPdf}
+                      whileTap={SQUASH_TAP}
+                      transition={SPRING_TACTILE}
+                      onClick={handleDownloadOfficialPdf}
+                      className="comic-btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-zinc-800 disabled:opacity-60 sm:flex-initial"
+                    >
+                      <Download className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                      {downloadingPdf
+                        ? t.generatingPdf
+                        : lang === "hi"
+                          ? "विवाद रिपोर्ट PDF डाउनलोड करें"
+                          : "Download Dispute Report PDF"}
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      whileTap={SQUASH_TAP}
+                      transition={SPRING_TACTILE}
+                      onClick={handleCopyMessage}
+                      className={`comic-btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-zinc-900 sm:flex-initial ${
+                        copiedScript ? "bg-amber-200" : "bg-white hover:bg-zinc-50"
+                      }`}
+                    >
+                      {copiedScript ? (
+                        <>
+                          <Check className="h-4 w-4 text-emerald-700" strokeWidth={2.4} />
+                          {t.copied}
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-4 w-4 shrink-0" strokeWidth={2} />
+                          {lang === "hi"
+                            ? "बिलिंग काउंटर संदेश कॉपी करें"
+                            : "Copy Message for Billing Desk"}
+                        </>
+                      )}
+                    </motion.button>
+                  </div>
                 </div>
               </motion.div>
 
@@ -444,8 +486,8 @@ export function AuditReportView({
                   <CheckCircle2 className="h-6 w-6 text-emerald-700" strokeWidth={2.4} />
                 </span>
                 <div>
-                  <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-900">
-                    {lang === "hi" ? "अच्छी खबर" : "Good news — this bill looks fair!"}
+                  <p className="text-xs font-bold uppercase tracking-wide text-emerald-900">
+                    {lang === "hi" ? "अच्छी खबर" : "Good news — this bill looks fair"}
                   </p>
                   <p className="mt-1 text-3xl font-black tracking-tight text-zinc-900 tabular-nums sm:text-4xl">
                     ₹0{" "}

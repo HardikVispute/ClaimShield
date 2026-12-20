@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {/* Global 1-Tap SOS Emergency Ambulance */}
+            {/* Global High-Contrast Emergency SOS */}
             <motion.button
               type="button"
               whileTap={SQUASH_TAP}
@@ -112,10 +112,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 setSosOrigin(capturePointerOrigin(e));
                 setSosOpen(true);
               }}
-              className="comic-btn inline-flex min-h-[32px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-rose-200 px-2 py-1 text-[11px] font-extrabold text-zinc-900 sm:min-h-[34px] sm:gap-1.5 sm:px-2.5 sm:text-xs"
+              aria-label="Emergency ambulance and SOS"
+              className="comic-btn inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-700 sm:min-h-[36px] sm:px-3 sm:text-xs"
             >
-              <Ambulance className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span>SOS</span>
+              <Ambulance className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+              <span className="lg:hidden">SOS</span>
+              <span className="hidden lg:inline">Emergency SOS</span>
             </motion.button>
 
             {user ? (

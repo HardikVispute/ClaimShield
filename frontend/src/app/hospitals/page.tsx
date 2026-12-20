@@ -315,13 +315,13 @@ export default function HospitalsFinderPage() {
             </span>
             <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
               {lang === "hi"
-                ? "सही डॉक्टर सलाह और नजदीकी वास्तविक अस्पताल खोजें"
-                : "Find real nearby hospitals with doctor-style symptom questions"}
+                ? "अपने पास सही अस्पताल खोजें"
+                : "Find the right hospital near you"}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
               {lang === "hi"
-                ? "अपनी लाइव लोकेशन उपयोग करें या भारत का कोई भी शहर खोजें (जैसे नासिक, इंदौर, पुणे)। पहले डॉक्टर जैसे 3 आसान सवालों के जवाब दें, फिर वास्तविक मानचित्र पर अस्पताल, अनुमानित खर्च और Google Maps रास्ता देखें।"
-                : "Detect your real GPS location or search any Indian city (like Nashik, Indore, or Pune). Answer a few quick doctor-style follow-up questions to see the right department, real nearby hospitals on the map, approximate costs, and instant Google Maps directions."}
+                ? "कहाँ दर्द है बताएं, सही डॉक्टर जानें और असली नजदीकी अस्पताल, अनुमानित खर्च व रास्ता देखें।"
+                : "Share where it hurts to see the right doctor, real nearby hospitals, approx cost, and directions."}
             </p>
           </div>
 
@@ -371,6 +371,25 @@ export default function HospitalsFinderPage() {
           </div>
         </div>
       </motion.section>
+
+      {/* Calm High-Visibility Emergency Shortcut Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-zinc-900 bg-rose-50 px-4 py-3 sm:px-5">
+        <div className="flex items-center gap-2.5 text-xs font-semibold text-zinc-900 sm:text-sm">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" strokeWidth={2.2} />
+          <span>
+            {lang === "hi"
+              ? "सीने में तेज़ दर्द, सांस लेने में दिक्कत या भारी खून बह रहा है?"
+              : "Severe chest pain, trouble breathing, or heavy bleeding?"}
+          </span>
+        </div>
+        <a
+          href="tel:108"
+          className="comic-btn inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700"
+        >
+          <Phone className="h-3.5 w-3.5" strokeWidth={2.3} />
+          {lang === "hi" ? "अभी 108 कॉल करें" : "Call 108 Now"}
+        </a>
+      </div>
 
       {/* Location + Doctor Checkup Intake Card */}
       <section className="comic-surface p-4 sm:p-6 md:p-7">
@@ -472,8 +491,8 @@ export default function HospitalsFinderPage() {
               <div>
                 <h2 className="text-base font-bold text-zinc-900">
                   {lang === "hi"
-                    ? "नमस्ते! आज आपको सबसे ज्यादा क्या तकलीफ हो रही है?"
-                    : "Hello! Where are you feeling pain or unwell today?"}
+                    ? "आज आपको कहाँ तकलीफ हो रही है?"
+                    : "Where are you feeling pain or unwell today?"}
                 </h2>
                 <p className="mt-0.5 text-xs text-zinc-600">
                   {lang === "hi"
@@ -776,6 +795,43 @@ export default function HospitalsFinderPage() {
             <p className="mt-3 text-sm leading-relaxed text-zinc-900 sm:text-base">
               {lang === "hi" ? result.triage_summary_hi : result.triage_summary}
             </p>
+
+            {/* Immediate Crisis Action Bar for Urgent Cases */}
+            {(result.urgency === "urgent" || painLevel >= 8) && (() => {
+              const erCandidates = result.hospitals.filter((h) => h.emergency_24x7);
+              const nearestEr = (erCandidates.length > 0 ? erCandidates : result.hospitals)
+                .slice()
+                .sort((a, b) => a.distance_km - b.distance_km)[0];
+              const nearestErUrl = nearestEr
+                ? `https://www.google.com/maps/dir/?api=1&origin=${result.center_lat},${result.center_lon}&destination=${nearestEr.latitude},${nearestEr.longitude}&travelmode=driving`
+                : null;
+              return (
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <a
+                    href="tel:108"
+                    className="comic-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-rose-700 sm:flex-initial"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+                    {lang === "hi" ? "अभी 108 एम्बुलेंस बुलाएं" : "Call 108 Ambulance Now"}
+                  </a>
+                  {nearestEr && nearestErUrl && (
+                    <a
+                      href={nearestErUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="comic-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 py-2.5 text-sm font-bold text-white hover:bg-zinc-800 sm:flex-initial"
+                    >
+                      <Navigation className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                      <span className="truncate">
+                        {lang === "hi"
+                          ? `नज़दीकी इमरजेंसी: ${nearestEr.name} (${nearestEr.distance_km} km)`
+                          : `Nearest ER: ${nearestEr.name} (${nearestEr.distance_km} km)`}
+                      </span>
+                    </a>
+                  )}
+                </div>
+              );
+            })()}
 
             {result.profile_notes.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">

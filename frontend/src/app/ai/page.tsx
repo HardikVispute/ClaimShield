@@ -31,10 +31,10 @@ import type {
 } from "@/types/audit";
 
 const STARTERS = [
-  "Review my saved bills and show where I can save the most",
-  "Which lab tests & papers should I keep ready for a cashless claim?",
-  "Which hospital items are non-payable under IRDAI rules?",
-  "Explain my saved health profile & questions to ask my doctor",
+  "Check my saved bills — where am I being overcharged?",
+  "What papers do I need so my insurance claim isn't rejected?",
+  "Which hospital items like gloves & masks should be free?",
+  "Review my health profile and list questions to ask my doctor",
 ];
 
 export default function KavachAiPage() {
@@ -454,9 +454,10 @@ export default function KavachAiPage() {
               <button
                 type="button"
                 onClick={() => setUpgradeOpen(true)}
-                className="inline-flex min-h-[28px] items-center gap-0.5 rounded-full border-2 border-zinc-900 bg-amber-200 px-2 py-0.5 text-[11px] font-extrabold text-zinc-900"
+                className="inline-flex min-h-[28px] items-center gap-1 rounded-full border-2 border-zinc-900 bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-zinc-900"
               >
-                ⚡ {user.ai_credits}
+                <Zap className="h-3 w-3 shrink-0" strokeWidth={2.3} />
+                {user.ai_credits}
               </button>
             </div>
           </div>
@@ -469,10 +470,14 @@ export default function KavachAiPage() {
                   <Sparkles className="h-6 w-6 text-zinc-900" />
                 </span>
                 <h2 className="mt-3.5 text-xl font-bold text-zinc-900 sm:text-2xl">
-                  Hi {user.name.split(" ")[0]}, I&apos;m Kavach AI
+                  {lang === "hi"
+                    ? "कवच AI · आपका स्वास्थ्य और बिल गाइड"
+                    : "Kavach AI · Personal Health & Bill Guide"}
                 </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 sm:text-sm">
-                  Ask anything about your saved hospital bills, NPPA caps, IRDAI rules, medicines, allergies, or claim papers.
+                  {lang === "hi"
+                    ? "अपने बिल, दवाएं, बीमा कागज़ या डॉक्टर से पूछे जाने वाले सवाल सरल भाषा में पूछें।"
+                    : "Ask simple questions about your bills, medicines, insurance papers, or doctor visits."}
                 </p>
 
                 <div className="mt-5 grid grid-cols-1 gap-2.5 text-left sm:grid-cols-2">

@@ -247,30 +247,36 @@ export default function VaultPage() {
     <div className="mx-auto max-w-[1440px] space-y-5 md:space-y-6">
       <div className="px-3.5 sm:px-0">
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
-          Medical Bills & Documents Vault
+          {lang === "hi" ? "आपके बिल और मेडिकल कागज़" : "Your Bills & Health Files"}
         </h1>
         <p className="mt-1 text-sm text-zinc-600">
-          All uploaded original hospital bills, ClaimShield official PDF audit reports, prescriptions, lab reports, and policy files saved directly for instant download.
+          {lang === "hi"
+            ? "सभी जांचे गए अस्पताल बिल, आधिकारिक रिपोर्ट PDF, पर्चे और जांच रिपोर्ट कभी भी डाउनलोड करें।"
+            : "Download your checked hospital bills, official PDF reports, prescriptions, lab reports, and policy files anytime."}
         </p>
       </div>
 
       {/* KPI Strip (Total You Can Save Spotlight) */}
       <div className="grid grid-cols-1 gap-3 px-3.5 sm:grid-cols-3 sm:gap-4 sm:px-0">
         <div className="comic-card-sm flex flex-col justify-center bg-white p-4 sm:p-5">
-          <p className="text-xs font-bold text-zinc-600">Bills Checked</p>
+          <p className="text-xs font-bold text-zinc-600">
+            {lang === "hi" ? "जांचे गए बिल" : "Bills Checked"}
+          </p>
           <p className="mt-1 text-3xl font-black text-zinc-900 tabular-nums">
             {savedAudits.length}
           </p>
         </div>
         <div className="comic-card-sm flex flex-col justify-center bg-sky-100 p-4 sm:p-5">
-          <p className="text-xs font-bold text-zinc-900">Saved Health Files</p>
+          <p className="text-xs font-bold text-zinc-900">
+            {lang === "hi" ? "सुरक्षित मेडिकल फ़ाइलें" : "Saved Health Files"}
+          </p>
           <p className="mt-1 text-3xl font-black text-zinc-900 tabular-nums">
             {documents.length}
           </p>
         </div>
         <div className="comic-card bg-emerald-200 p-4 sm:p-5">
           <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-950">
-            Total You Can Save
+            {lang === "hi" ? "कुल संभावित बचत" : "Total You Can Save"}
           </p>
           <p className="mt-1 text-3xl font-black tracking-tight text-zinc-900 tabular-nums sm:text-4xl">
             {formatINR(totals.saved)}

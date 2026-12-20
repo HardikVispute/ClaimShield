@@ -47,7 +47,7 @@ export function EmergencyAmbulancePanel({
 
   const sosMessage = [
     lang === "hi"
-      ? "आपातकालीन चिकित्सा सहायता की आवश्यकता है!"
+      ? "आपातकालीन चिकित्सा सहायता की आवश्यकता है"
       : "URGENT MEDICAL HELP NEEDED",
     `${lang === "hi" ? "लोकेशन:" : "Location:"} ${locText}`,
     user ? `${lang === "hi" ? "मरीज:" : "Patient:"} ${user.name}` : null,
@@ -65,6 +65,13 @@ export function EmergencyAmbulancePanel({
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(sosMessage)}`;
 
+  const savedPreview = [
+    med?.blood_group ? `Blood ${med.blood_group}` : null,
+    med?.allergies?.length ? `Allergies: ${med.allergies.slice(0, 2).join(", ")}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const handleCopySos = async () => {
     try {
       await navigator.clipboard.writeText(sosMessage);
@@ -75,86 +82,63 @@ export function EmergencyAmbulancePanel({
     }
   };
 
-  const services = [
-    {
-      name: "108 Govt Ambulance",
-      nameHi: "108 सरकारी एम्बुलेंस",
-      sub: "Free 24x7 Emergency EMS",
-      subHi: "मुफ़्त 24x7 आपातकालीन सेवा",
-      href: "tel:108",
-      badge: "FREE",
-      bg: "bg-rose-100",
-      external: false,
-    },
-    {
-      name: "112 National SOS",
-      nameHi: "112 राष्ट्रीय आपातकाल",
-      sub: "Unified Medical & Police",
-      subHi: "तुरंत मेडिकल व पुलिस मदद",
-      href: "tel:112",
-      badge: "24x7",
-      bg: "bg-amber-100",
-      external: false,
-    },
+  const secondaryServices = [
     {
       name: "Blinkit Ambulance",
       nameHi: "Blinkit एम्बुलेंस",
-      sub: "Quick city BLS dispatch",
-      subHi: "तेज़ शहरी BLS एम्बुलेंस",
+      sub: "Fast city dispatch",
+      subHi: "तेज़ शहरी एम्बुलेंस",
       href: "https://blinkit.com/",
       badge: "APP",
-      bg: "bg-yellow-200",
       external: true,
     },
     {
-      name: "RED.Health",
-      nameHi: "RED.Health एम्बुलेंस",
-      sub: "ICU / ALS Private Dispatch",
+      name: "RED.Health (ICU)",
+      nameHi: "RED.Health (ICU)",
+      sub: "ALS / ICU ambulance",
       subHi: "ICU / ALS निजी एम्बुलेंस",
       href: "tel:1800121911911",
-      badge: "ALS/ICU",
-      bg: "bg-sky-100",
+      badge: "CALL",
       external: false,
     },
     {
       name: "Medulance",
       nameHi: "Medulance सेवा",
-      sub: "GPS-tracked private booking",
-      subHi: "GPS ट्रैक्ड एम्बुलेंस बुकिंग",
+      sub: "GPS-tracked booking",
+      subHi: "GPS ट्रैक्ड बुकिंग",
       href: "https://medulance.com/",
       badge: "BOOK",
-      bg: "bg-emerald-100",
       external: true,
     },
     {
-      name: "102 Patient Transfer",
-      nameHi: "102 मरीज एम्बुलेंस",
-      sub: "Maternal & hospital shift",
-      subHi: "प्रसूति व अस्पताल स्थानांतरण",
+      name: "102 Transfer",
+      nameHi: "102 मरीज सेवा",
+      sub: "Maternal & shift",
+      subHi: "प्रसूति व स्थानांतरण",
       href: "tel:102",
       badge: "GOVT",
-      bg: "bg-violet-100",
       external: false,
     },
   ];
 
   const innerContent = (
     <div className="space-y-4">
+      {/* Calm Direct Header */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-rose-400 text-zinc-900 shadow-[2px_2px_0px_#18181b]">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-rose-600 text-white shadow-[2px_2px_0px_#18181b]">
             <Ambulance className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div>
-            <h2 className="text-base font-bold text-zinc-900">
+            <h2 className="text-lg font-bold tracking-tight text-zinc-900">
               {lang === "hi"
-                ? "आपातकालीन एम्बुलेंस और SOS सहायता"
-                : "Emergency Ambulance & Quick Dispatch"}
+                ? "तुरंत एम्बुलेंस और आपातकालीन मदद"
+                : "Emergency Ambulance & Help"}
             </h2>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-zinc-600 sm:text-sm">
               {lang === "hi"
-                ? "सरकारी 108/112, Blinkit, RED.Health और परिवार को लाइव लोकेशन भेजने के लिए एक टैप करें।"
-                : "One-tap call or dispatch via 108/112, Blinkit, RED.Health, Medulance, or share live GPS + Medical ID."}
+                ? "गंभीर हालत में पहले 108 या 112 पर कॉल करें"
+                : "In a serious emergency, call 108 or 112 first"}
             </p>
           </div>
         </div>
@@ -163,72 +147,88 @@ export function EmergencyAmbulancePanel({
             type="button"
             onClick={onClose}
             aria-label="Close emergency modal"
-            className="comic-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-zinc-900"
+            className="comic-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-zinc-900"
           >
             <X className="h-4 w-4" strokeWidth={2.2} />
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {services.map((svc) => (
-          <a
-            key={svc.name}
-            href={svc.href}
-            target={svc.external ? "_blank" : undefined}
-            rel={svc.external ? "noopener noreferrer" : undefined}
-            className={`comic-card-sm flex items-center justify-between gap-3 p-3 transition-transform hover:-translate-y-0.5 ${svc.bg}`}
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="truncate text-xs font-extrabold text-zinc-900">
-                  {lang === "hi" ? svc.nameHi : svc.name}
-                </p>
-                <span className="rounded-md border border-zinc-900 bg-white px-1.5 py-0.5 text-[9px] font-extrabold text-zinc-900">
-                  {svc.badge}
-                </span>
-              </div>
-              <p className="mt-0.5 truncate text-[11px] font-medium text-zinc-700">
-                {lang === "hi" ? svc.subHi : svc.sub}
-              </p>
-            </div>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-zinc-900 bg-white text-zinc-900">
-              {svc.external ? (
-                <ExternalLink className="h-3.5 w-3.5" strokeWidth={2.2} />
-              ) : (
-                <PhoneCall className="h-3.5 w-3.5" strokeWidth={2.2} />
-              )}
-            </span>
-          </a>
-        ))}
+      {/* Top 2 Giant Primary Call CTAs (Fitts's Law + Hick's Law) */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <a
+          href="tel:108"
+          className="comic-btn flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-rose-600 px-5 py-3.5 text-white hover:bg-rose-700"
+        >
+          <div>
+            <p className="text-base font-bold leading-tight sm:text-lg">
+              {lang === "hi" ? "108 एम्बुलेंस कॉल करें" : "Call 108 Ambulance"}
+            </p>
+            <p className="mt-0.5 text-xs text-rose-100">
+              {lang === "hi"
+                ? "मुफ़्त 24×7 सरकारी आपातकालीन सेवा"
+                : "Free 24×7 Govt Emergency Ambulance"}
+            </p>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-rose-600">
+            <PhoneCall className="h-5 w-5" strokeWidth={2.3} />
+          </span>
+        </a>
+
+        <a
+          href="tel:112"
+          className="comic-btn flex min-h-[72px] items-center justify-between gap-3 rounded-2xl bg-amber-200 px-5 py-3.5 text-zinc-900 hover:bg-amber-300"
+        >
+          <div>
+            <p className="text-base font-bold leading-tight sm:text-lg">
+              {lang === "hi" ? "112 राष्ट्रीय SOS" : "Call 112 National SOS"}
+            </p>
+            <p className="mt-0.5 text-xs text-zinc-700">
+              {lang === "hi"
+                ? "तुरंत मेडिकल और पुलिस हेल्पलाइन"
+                : "Immediate Medical & Police Helpline"}
+            </p>
+          </div>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-zinc-900">
+            <PhoneCall className="h-5 w-5" strokeWidth={2.3} />
+          </span>
+        </a>
       </div>
 
-      {/* Share Live GPS + Medical ID Card */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-zinc-900 bg-[#FAF9F7] p-3 text-xs">
-        <div className="flex items-center gap-2 text-zinc-700">
-          <Siren className="h-4 w-4 shrink-0 text-rose-600" />
-          <span>
-            {lang === "hi"
-              ? "अपनी लाइव लोकेशन, ब्लड ग्रुप और एलर्जी कार्ड परिवार को भेजें:"
-              : "Send live GPS pin + Blood Group, Allergies & Emergency ID to family:"}
-          </span>
+      {/* High-Visibility Location & Medical ID Share Strip */}
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-zinc-900 bg-emerald-100 p-4 sm:flex-row sm:items-center">
+        <div className="flex items-start gap-2.5 text-xs text-zinc-900 sm:text-sm">
+          <Siren className="mt-0.5 h-4 w-4 shrink-0 text-emerald-800" strokeWidth={2.2} />
+          <div>
+            <p className="font-bold">
+              {lang === "hi"
+                ? "परिवार को लोकेशन और मेडिकल ID भेजें"
+                : "Alert family with your location & Medical ID"}
+            </p>
+            {savedPreview && (
+              <p className="mt-0.5 text-xs text-emerald-950">
+                {lang === "hi" ? "शामिल जानकारी: " : "Includes: "}
+                {savedPreview}
+              </p>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="comic-btn inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-emerald-300 px-3 py-1 text-xs font-bold text-zinc-900"
+            className="comic-btn inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white hover:bg-zinc-800"
           >
             <Share2 className="h-3.5 w-3.5" />
-            WhatsApp SOS
+            {lang === "hi" ? "WhatsApp पर भेजें" : "Send Location & Medical ID"}
           </a>
           <motion.button
             type="button"
             whileTap={SQUASH_TAP}
             transition={SPRING_CRISP}
             onClick={handleCopySos}
-            className="comic-btn inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-white px-3 py-1 text-xs font-bold text-zinc-900"
+            className="comic-btn inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-zinc-900"
           >
             {copiedSos ? (
               <>
@@ -238,10 +238,46 @@ export function EmergencyAmbulancePanel({
             ) : (
               <>
                 <Copy className="h-3.5 w-3.5" />
-                {lang === "hi" ? "SOS विवरण कॉपी करें" : "Copy SOS Info"}
+                {lang === "hi" ? "कॉपी करें" : "Copy SOS Info"}
               </>
             )}
           </motion.button>
+        </div>
+      </div>
+
+      {/* Compact Private & Transfer Options */}
+      <div>
+        <p className="mb-2 text-xs font-bold text-zinc-600">
+          {lang === "hi"
+            ? "निजी और तेज़ शहरी एम्बुलेंस"
+            : "Private & Fast City Ambulances"}
+        </p>
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {secondaryServices.map((svc) => (
+            <a
+              key={svc.name}
+              href={svc.href}
+              target={svc.external ? "_blank" : undefined}
+              rel={svc.external ? "noopener noreferrer" : undefined}
+              className="comic-card-sm flex items-center justify-between gap-2 bg-[#FAF9F7] p-3 hover:bg-white"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-zinc-900">
+                  {lang === "hi" ? svc.nameHi : svc.name}
+                </p>
+                <p className="mt-0.5 truncate text-[11px] text-zinc-600">
+                  {lang === "hi" ? svc.subHi : svc.sub}
+                </p>
+              </div>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-zinc-900 bg-white text-zinc-900">
+                {svc.external ? (
+                  <ExternalLink className="h-3 w-3" strokeWidth={2} />
+                ) : (
+                  <PhoneCall className="h-3 w-3" strokeWidth={2} />
+                )}
+              </span>
+            </a>
+          ))}
         </div>
       </div>
     </div>
@@ -255,14 +291,14 @@ export function EmergencyAmbulancePanel({
         exit={{ opacity: 0 }}
         transition={{ duration: 0.18, ease: EASE_ORGANIC }}
         onClick={onClose}
-        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-4"
+        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4"
       >
         <motion.div
           onClick={(e) => e.stopPropagation()}
           style={{ transformOrigin: getModalTransformOrigin(origin) }}
-          initial={{ opacity: 0, scale: 0.9, y: 10 }}
+          initial={{ opacity: 0, scale: 0.92, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.92, y: 8 }}
+          exit={{ opacity: 0, scale: 0.94, y: 8 }}
           transition={SPRING_TACTILE}
           className="comic-card max-h-[90vh] w-full max-w-3xl overflow-y-auto bg-white p-5 sm:p-7"
         >

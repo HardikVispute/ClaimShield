@@ -63,13 +63,13 @@ export default function PriceGuidePage() {
         </span>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl">
           {lang === "hi"
-            ? "अस्पताल की उचित कीमत और बीमा नियम गाइड"
-            : "Hospital Fair Price Guide & Room-Cap Calculator"}
+            ? "सही अस्पताल कीमतें और कमरा सीमा जांच"
+            : "Fair Hospital Prices & Room-Limit Trap"}
         </h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">
           {lang === "hi"
-            ? "जांचें कि सरकार ने स्टेंट और घुटने के इम्प्लांट की अधिकतम कीमत कितनी तय की है, किन वस्तुओं का शुल्क अस्पताल अलग से नहीं ले सकता और कमरा किराया सीमा पार करने पर कितनी कटौती हो सकती है।"
-            : "Check statutory price ceilings set by NPPA, hospital consumables that insurers disallow under IRDAI List-I rules, package benchmarks across Private, CGHS & Ayushman Bharat, and calculate your room-rent proportionate deduction risk before admission."}
+            ? "इम्प्लांट की सरकारी कीमत सीमा देखें, कौन सी चीज़ें अलग से नहीं ली जा सकतीं यह जानें, और जांचें कि महंगा कमरा आपके बीमा क्लेम में कटौती तो नहीं करेगा।"
+            : "Check official implant price limits, supplies hospitals shouldn't bill separately, and whether a costlier room could reduce your insurance payout."}
         </p>
 
         <div className="relative mt-5 max-w-md">
@@ -92,16 +92,16 @@ export default function PriceGuidePage() {
       <section className="comic-surface p-4 sm:p-8">
         <div className="flex items-center gap-2">
           <Calculator className="h-4 w-4 text-zinc-700" />
-          <h2 className="text-base font-medium text-zinc-900">
+          <h2 className="text-base font-bold text-zinc-900">
             {lang === "hi"
-              ? "कमरा किराया अनुपातिक कटौती कैलकुलेटर"
-              : "Room-Rent Proportionate Deduction Calculator"}
+              ? "क्या महंगा कमरा मेरा बीमा क्लेम कम कर देगा?"
+              : "Will a costlier room cut my insurance claim?"}
           </h2>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-600">
+        <p className="mt-1 text-xs leading-relaxed text-zinc-600 sm:text-sm">
           {lang === "hi"
-            ? "यदि आप अपनी पॉलिसी सीमा से महंगा कमरा चुनते हैं, तो कई बीमा कंपनियाँ केवल कमरे के अंतर को नहीं बल्कि सर्जन, ओटी और जांच शुल्कों में भी उसी अनुपात से कटौती करती हैं।"
-            : "If you choose a room costlier than your policy's daily room limit, insurers often cut linked surgeon, OT, and diagnostic charges by the exact same percentage."}
+            ? "अगर कमरा किराया आपकी पॉलिसी सीमा से ज़्यादा है, तो बीमा कंपनी सर्जन और ऑपरेशन शुल्क में भी उसी अनुपात से कटौती कर सकती है।"
+            : "If your room costs more than your daily policy limit, insurers can cut doctor and operation charges by the same percentage."}
         </p>
 
         <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">

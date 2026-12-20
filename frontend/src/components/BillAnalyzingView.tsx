@@ -79,17 +79,8 @@ export function BillAnalyzingView({
                       <Check className="h-3 w-3" strokeWidth={2.2} />
                     </motion.span>
                   ) : current ? (
-                    <span className="relative flex h-4 w-4 items-center justify-center">
-                      <motion.span
-                        animate={{ scale: [1, 1.8, 1], opacity: [0.45, 0, 0.45] }}
-                        transition={{
-                          duration: 1.3,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        }}
-                        className="absolute h-2.5 w-2.5 rounded-full bg-zinc-900/25"
-                      />
-                      <span className="h-2 w-2 rounded-full bg-zinc-900" />
+                    <span className="flex h-4 w-4 items-center justify-center">
+                      <span className="h-2.5 w-2.5 rounded-full border-2 border-zinc-900 bg-amber-300" />
                     </span>
                   ) : (
                     <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
