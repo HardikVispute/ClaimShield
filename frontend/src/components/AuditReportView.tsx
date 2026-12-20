@@ -2,7 +2,17 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, Copy, Download, FileCheck2 } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileCheck2,
+  PiggyBank,
+  Sparkles,
+} from "lucide-react";
 import { BillChatBox } from "@/components/BillChatBox";
 import { API_BASE } from "@/context/AppContext";
 import { downloadAuthenticatedFile } from "@/lib/download";
@@ -67,6 +77,7 @@ export function AuditReportView({
   const statusMap = PLAIN_STATUS_COPY[lang];
 
   const [expandedRules, setExpandedRules] = useState<Set<string>>(new Set());
+  const [itemFilter, setItemFilter] = useState<"all" | "issues">("all");
   const [copiedScript, setCopiedScript] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
@@ -92,6 +103,16 @@ export function AuditReportView({
     () => report.line_items.filter((i) => i.status !== "FAIR"),
     [report.line_items]
   );
+
+  const visibleItems = useMemo(() => {
+    const base = itemFilter === "issues" ? flaggedItems : report.line_items;
+    return [...base].sort((a, b) => {
+      const aFlag = a.status !== "FAIR" ? 0 : 1;
+      const bFlag = b.status !== "FAIR" ? 0 : 1;
+      if (aFlag !== bFlag) return aFlag - bFlag;
+      return b.overcharge_amount - a.overcharge_amount;
+    });
+  }, [flaggedItems, itemFilter, report.line_items]);
 
   const categoryTotals = useMemo(() => {
     const groups: Record<string, number> = {
@@ -333,78 +354,140 @@ export function AuditReportView({
           </div>
         </header>
 
-        {/* Three Calm Key Figures + Visual Bill Composition Bar */}
-        <section className="border-b border-zinc-200 py-6">
-          <div className="grid grid-cols-1 items-center gap-5 sm:grid-cols-3">
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, ease: EASE_ORGANIC }}
-            >
-              <p className="text-xs text-zinc-500">{t.totalBilled}</p>
-              <p className="mt-1 text-2xl font-medium tracking-tight text-zinc-900 tabular-nums">
-                {formatINR(report.total_billed)}
-              </p>
-            </motion.div>
+        {/* Giant Potential Savings Spotlight Hero */}
+        <section className="border-b-2 border-zinc-900/10 py-6">
+          {report.total_overcharge > 0 ? (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              {/* Left Spotlight Savings Card */}
+              <motion.div
+                key={`${report.audit_id}-${report.scheme}-${report.total_overcharge}`}
+                initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                animate={{
+                  opacity: 1,
+                  scale: [0.96, 1.02, 1],
+                  y: 0,
+                }}
+                transition={{ duration: 0.3, ease: EASE_ORGANIC }}
+                className="comic-card flex flex-col justify-between bg-emerald-200 p-5 sm:p-7 lg:col-span-7"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-zinc-900 bg-white px-3.5 py-1 text-xs font-extrabold uppercase tracking-wide text-zinc-900 shadow-[2px_2px_0px_#18181b]">
+                    <PiggyBank className="h-4 w-4 text-emerald-700" strokeWidth={2.2} />
+                    {t.potentialSavings}
+                  </span>
+                  {report.savings_percent > 0 && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.16, ...SPRING_FOLLOW_THROUGH }}
+                      className="rounded-full border-2 border-zinc-900 bg-amber-200 px-3.5 py-1 text-xs font-extrabold text-zinc-900 shadow-[2px_2px_0px_#18181b] sm:text-sm tabular-nums"
+                    >
+                      {lang === "hi"
+                        ? `कुल बिल का ${report.savings_percent}% बचत`
+                        : `Save ${report.savings_percent}% on this bill`}
+                    </motion.span>
+                  )}
+                </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: 0.055, ease: EASE_ORGANIC }}
-            >
-              <p className="text-xs text-zinc-500">{t.fairEstimate}</p>
-              <p className="mt-1 text-2xl font-medium tracking-tight text-zinc-900 tabular-nums">
-                {formatINR(report.total_fair)}
-              </p>
-            </motion.div>
+                <div className="mt-4">
+                  <p className="text-4xl font-black leading-none tracking-tight text-zinc-900 tabular-nums sm:text-5xl md:text-6xl">
+                    {formatINR(animatedSavings)}
+                  </p>
+                  <p className="mt-3 text-sm font-semibold leading-snug text-zinc-800 sm:text-base">
+                    {lang === "hi"
+                      ? `हमें ${flaggedItems.length} ज़्यादा या गलत चार्ज मिले। भुगतान करने से पहले अस्पताल से नया संशोधित बिल मांगें।`
+                      : `We found ${flaggedItems.length} extra or unfair ${flaggedItems.length === 1 ? "charge" : "charges"}. Ask the hospital to revise this bill before you pay.`}
+                  </p>
+                </div>
+              </motion.div>
 
-            {/* Von Restorff + Exaggeration + Peak-end rule + Follow-through */}
-            <motion.div
-              key={`${report.audit_id}-${report.scheme}-${report.total_overcharge}`}
-              initial={{ opacity: 0, scale: 0.94, y: 6 }}
-              animate={{
-                opacity: 1,
-                scale: report.total_overcharge > 0 ? [0.94, 1.045, 1] : 1,
-                y: 0,
-              }}
-              transition={{ duration: 0.28, delay: 0.11, ease: EASE_ORGANIC }}
-              className={
-                report.total_overcharge > 0
-                  ? "comic-card-sm bg-emerald-100 px-3.5 py-2.5"
-                  : ""
-              }
-            >
-              <p className="text-xs text-zinc-600">{t.potentialSavings}</p>
-              <div className="mt-1 flex items-baseline gap-2">
-                <p
-                  className={`text-2xl font-medium tracking-tight tabular-nums ${
-                    report.total_overcharge > 0 ? "text-emerald-700" : "text-zinc-900"
-                  }`}
+              {/* Right Companion Big-Number Cards */}
+              <div className="grid grid-cols-2 gap-3.5 lg:col-span-5 lg:grid-cols-1">
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: 0.05, ease: EASE_ORGANIC }}
+                  className="comic-card-sm flex flex-col justify-center bg-white p-4 sm:p-5"
                 >
-                  {formatINR(animatedSavings)}
+                  <p className="text-xs font-bold text-zinc-600 sm:text-sm">
+                    {t.totalBilled}
+                  </p>
+                  <p className="mt-1 text-2xl font-black tracking-tight text-zinc-900 tabular-nums sm:text-3xl">
+                    {formatINR(report.total_billed)}
+                  </p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: 0.1, ease: EASE_ORGANIC }}
+                  className="comic-card-sm flex flex-col justify-center bg-amber-50 p-4 sm:p-5"
+                >
+                  <p className="text-xs font-bold text-zinc-700 sm:text-sm">
+                    {t.fairEstimate}
+                  </p>
+                  <p className="mt-1 text-2xl font-black tracking-tight text-emerald-800 tabular-nums sm:text-3xl">
+                    {formatINR(report.total_fair)}
+                  </p>
+                </motion.div>
+              </div>
+            </div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: EASE_ORGANIC }}
+              className="comic-card flex flex-col justify-between gap-4 bg-emerald-100 p-6 sm:flex-row sm:items-center sm:p-7"
+            >
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-zinc-900 bg-white shadow-[2px_2px_0px_#18181b]">
+                  <CheckCircle2 className="h-6 w-6 text-emerald-700" strokeWidth={2.4} />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-900">
+                    {lang === "hi" ? "अच्छी खबर" : "Good news — this bill looks fair!"}
+                  </p>
+                  <p className="mt-1 text-3xl font-black tracking-tight text-zinc-900 tabular-nums sm:text-4xl">
+                    ₹0{" "}
+                    <span className="text-base font-bold text-zinc-700">
+                      {lang === "hi" ? "अतिरिक्त शुल्क" : "extra charged"}
+                    </span>
+                  </p>
+                </div>
+              </div>
+              <div className="comic-card-sm bg-white px-5 py-3 sm:text-right">
+                <p className="text-xs font-bold text-zinc-600">{t.totalBilled}</p>
+                <p className="text-3xl font-black tracking-tight text-zinc-900 tabular-nums">
+                  {formatINR(report.total_billed)}
                 </p>
-                {report.savings_percent > 0 && (
-                  <motion.span
-                    initial={{ opacity: 0, x: -4 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.18, ...SPRING_FOLLOW_THROUGH }}
-                    className="text-xs font-medium text-emerald-700 tabular-nums"
-                  >
-                    ({report.savings_percent}% {t.ofBill})
-                  </motion.span>
-                )}
               </div>
             </motion.div>
-          </div>
+          )}
 
+          {/* Clear Visual Money Split Bar */}
           <div className="mt-6">
-            <div className="flex h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 text-emerald-800">
+                <span className="h-3 w-3 rounded-full border border-zinc-900 bg-emerald-500" />
+                {lang === "hi" ? "सही हिस्सा:" : "Fair part:"}{" "}
+                <span className="tabular-nums">{Math.round(fairPct)}%</span>
+              </span>
+              {report.total_overcharge > 0 && (
+                <span className="inline-flex items-center gap-1.5 text-rose-800">
+                  <span className="h-3 w-3 rounded-full border border-zinc-900 bg-rose-400" />
+                  {lang === "hi" ? "ज़्यादा / गलत चार्ज:" : "Extra charges:"}{" "}
+                  <span className="tabular-nums">{Math.round(100 - fairPct)}%</span>
+                </span>
+              )}
+            </div>
+
+            <div className="flex h-4 w-full overflow-hidden rounded-full border-2 border-zinc-900 bg-white">
               {report.total_overcharge === 0 ? (
                 <motion.div
                   initial={{ width: "0%" }}
                   animate={{ width: "100%" }}
                   transition={{ duration: 0.28, ease: EASE_ORGANIC }}
-                  className="h-full bg-emerald-600"
+                  className="h-full bg-emerald-500"
                 />
               ) : (
                 <>
@@ -412,26 +495,31 @@ export function AuditReportView({
                     initial={{ width: "0%" }}
                     animate={{ width: `${fairPct}%` }}
                     transition={{ duration: 0.28, ease: EASE_ORGANIC }}
-                    className="h-full bg-zinc-800"
+                    className="h-full bg-emerald-500"
                   />
                   <motion.div
                     initial={{ width: "0%" }}
                     animate={{ width: `${100 - fairPct}%` }}
                     transition={{ duration: 0.28, delay: 0.06, ease: EASE_ORGANIC }}
-                    className="h-full bg-red-600/80"
+                    className="h-full border-l-2 border-zinc-900 bg-rose-400"
                   />
                 </>
               )}
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 tabular-nums">
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-bold sm:text-sm tabular-nums">
               {categoryTotals.length === 0 ? (
-                <span className="text-emerald-700">{t.allFairNote}</span>
+                <span className="rounded-full border-2 border-zinc-900 bg-emerald-100 px-3.5 py-1 text-emerald-900">
+                  {t.allFairNote}
+                </span>
               ) : (
                 categoryTotals.map(([label, amt]) => (
-                  <span key={label}>
+                  <span
+                    key={label}
+                    className="rounded-full border-2 border-zinc-900 bg-white px-3.5 py-1 text-zinc-900 shadow-[2px_2px_0px_#18181b]"
+                  >
                     {label}:{" "}
-                    <span className="font-medium text-zinc-800">
+                    <span className="font-black text-rose-700">
                       {formatINR(amt)}
                     </span>
                   </span>
@@ -441,36 +529,128 @@ export function AuditReportView({
           </div>
         </section>
 
-        {/* Plain-Language Summary */}
-        <section className="border-b border-zinc-200 py-6">
-          <p className="text-sm leading-relaxed text-zinc-700">
-            {lang === "en" ? report.summary_en : report.summary_hi}
-          </p>
+        {/* Readable Plain-Language Summary & Room-Limit Callout */}
+        <section className="border-b-2 border-zinc-900/10 py-6">
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-zinc-900 bg-amber-100">
+              <Sparkles className="h-4 w-4 text-zinc-900" strokeWidth={2.2} />
+            </span>
+            <p className="text-sm leading-relaxed text-zinc-800 sm:text-base">
+              {lang === "en" ? report.summary_en : report.summary_hi}
+            </p>
+          </div>
 
           {warningText && (
-            <p className="mt-4 border-l-2 border-amber-500 pl-3.5 text-xs leading-relaxed text-zinc-600">
-              {warningText}
-            </p>
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border-2 border-zinc-900 bg-amber-100 p-4 shadow-[2px_2px_0px_#18181b]">
+              <AlertTriangle
+                className="mt-0.5 h-5 w-5 shrink-0 text-amber-800"
+                strokeWidth={2.2}
+              />
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-zinc-900 sm:text-sm">
+                  {lang === "hi" ? "कमरा किराया सावधानी" : "Room Rent Watch-Out"}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-800">
+                  {warningText}
+                </p>
+              </div>
+            </div>
           )}
         </section>
 
-        {/* Clean Itemized Breakdown with staggered rows & interruptible rule reveal */}
-        <section className="border-b border-zinc-200 py-6">
-          <div className="mb-4 flex items-baseline justify-between">
-            <h2 className="text-sm font-medium text-zinc-900">
-              {t.itemizedBreakdown}
-            </h2>
-            <span className="text-xs text-zinc-500">
-              {flaggedItems.length}{" "}
-              {flaggedItems.length === 1 ? t.issueFound : t.issuesFound}
-            </span>
+        {/* Clear Card-Based Line-by-Line Breakdown (Problems Sorted First!) */}
+        <section className="border-b-2 border-zinc-900/10 py-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-zinc-900 sm:text-lg">
+                {t.itemizedBreakdown}
+              </h2>
+              <p className="text-xs font-medium text-zinc-600 sm:text-sm">
+                {flaggedItems.length > 0
+                  ? lang === "hi"
+                    ? `${flaggedItems.length} ${flaggedItems.length === 1 ? t.issueFound : t.issuesFound} — सबसे ज़रूरी गड़बड़ियाँ ऊपर दिखाई गई हैं।`
+                    : `${flaggedItems.length} ${flaggedItems.length === 1 ? t.issueFound : t.issuesFound} — biggest savings shown first.`
+                  : t.allFairNote}
+              </p>
+            </div>
+
+            {flaggedItems.length > 0 && (
+              <div className="no-print inline-flex rounded-xl border-2 border-zinc-900 bg-[#FAF9F7] p-0.5 text-xs font-bold">
+                {(
+                  [
+                    [
+                      "all",
+                      lang === "hi"
+                        ? `सभी (${report.line_items.length})`
+                        : `All items (${report.line_items.length})`,
+                    ],
+                    [
+                      "issues",
+                      lang === "hi"
+                        ? `केवल गड़बड़ियाँ (${flaggedItems.length})`
+                        : `Only issues (${flaggedItems.length})`,
+                    ],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setItemFilter(key)}
+                    className={`min-h-[30px] rounded-lg px-3 py-1 transition-colors ${
+                      itemFilter === key
+                        ? "border border-zinc-900 bg-amber-200 text-zinc-900"
+                        : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="divide-y divide-zinc-100">
-            {report.line_items.map((item, idx) => {
+          <div className="space-y-3">
+            {visibleItems.map((item, idx) => {
               const flagged = item.status !== "FAIR";
               const st = statusMap[item.status];
               const isRuleOpen = expandedRules.has(item.id);
+              const badgeBg =
+                item.status === "OVERCHARGED"
+                  ? "bg-amber-200 text-zinc-900"
+                  : "bg-rose-200 text-zinc-900";
+
+              if (!flagged) {
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.18,
+                      delay: Math.min(idx * 0.025, 0.24),
+                      ease: EASE_ORGANIC,
+                    }}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-emerald-600"
+                        strokeWidth={2.2}
+                      />
+                      <span className="text-sm font-semibold text-zinc-900 sm:text-base">
+                        {item.description}
+                      </span>
+                      <span className="hidden rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 sm:inline-block">
+                        {st.label}
+                      </span>
+                    </div>
+                    <span className="text-base font-bold text-zinc-900 tabular-nums">
+                      {formatINR(item.billed_amount)}
+                    </span>
+                  </motion.div>
+                );
+              }
+
               return (
                 <motion.div
                   key={item.id}
@@ -481,67 +661,75 @@ export function AuditReportView({
                     delay: Math.min(idx * 0.032, 0.28),
                     ease: EASE_ORGANIC,
                   }}
-                  className="flex flex-col justify-between gap-2 py-3.5 sm:flex-row sm:items-start"
+                  className="rounded-2xl border-2 border-zinc-900 bg-rose-50/50 p-4 shadow-[2px_2px_0px_#18181b] sm:p-5"
                 >
-                  <div className="min-w-0 flex-1 pr-4">
-                    <div className="flex flex-wrap items-baseline gap-2.5">
-                      <span className="text-sm font-medium text-zinc-900">
-                        {item.description}
-                      </span>
-                      <span className={`text-xs font-medium ${st.tone}`}>
-                        {st.label}
-                      </span>
-                    </div>
-                    {flagged && (
-                      <div className="mt-0.5 text-xs text-zinc-500">
-                        <span>{localizeExplanation(item, lang)}</span>
-                        {item.rule_citation && (
-                          <>
-                            {" "}
-                            <button
-                              type="button"
-                              onClick={() => toggleRule(item.id)}
-                              className="no-print text-zinc-400 underline underline-offset-2 transition-colors hover:text-zinc-700"
-                            >
-                              {isRuleOpen ? t.hideRule : t.ruleDetails}
-                            </button>
-                            <AnimatePresence initial={false}>
-                              {isRuleOpen && (
-                                <motion.p
-                                  initial={{ opacity: 0, height: 0, y: -2 }}
-                                  animate={{ opacity: 1, height: "auto", y: 0 }}
-                                  exit={{ opacity: 0, height: 0, y: -2 }}
-                                  transition={{ duration: 0.18, ease: EASE_ORGANIC }}
-                                  className="mt-1.5 overflow-hidden border-l-2 border-zinc-200 pl-2.5 text-[11px] text-zinc-600"
-                                >
-                                  {t.basis} {item.rule_citation}
-                                </motion.p>
-                              )}
-                            </AnimatePresence>
-                          </>
-                        )}
-                      </div>
-                    )}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-base font-bold text-zinc-900">
+                      {item.description}
+                    </span>
+                    <span
+                      className={`rounded-full border-2 border-zinc-900 px-3 py-0.5 text-xs font-extrabold ${badgeBg}`}
+                    >
+                      {st.label}
+                    </span>
                   </div>
 
-                  <div className="flex shrink-0 items-baseline gap-2.5 text-sm tabular-nums sm:justify-end">
-                    {flagged ? (
-                      <>
-                        <span className="text-zinc-400 line-through">
-                          {formatINR(item.billed_amount)}
-                        </span>
-                        <span className="font-medium text-zinc-900">
-                          {formatINR(item.fair_amount)}
-                        </span>
-                        <span className="text-xs font-medium text-red-700">
-                          -{formatINR(item.overcharge_amount)}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-zinc-700">
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-700">
+                    {localizeExplanation(item, lang)}
+                  </p>
+
+                  {item.rule_citation && (
+                    <div className="mt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => toggleRule(item.id)}
+                        className="no-print text-xs font-bold text-zinc-600 underline underline-offset-2 transition-colors hover:text-zinc-900"
+                      >
+                        {isRuleOpen ? t.hideRule : t.ruleDetails}
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {isRuleOpen && (
+                          <motion.p
+                            initial={{ opacity: 0, height: 0, y: -2 }}
+                            animate={{ opacity: 1, height: "auto", y: 0 }}
+                            exit={{ opacity: 0, height: 0, y: -2 }}
+                            transition={{ duration: 0.18, ease: EASE_ORGANIC }}
+                            className="mt-1.5 overflow-hidden rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-700"
+                          >
+                            <span className="font-bold">{t.basis}</span>{" "}
+                            {item.rule_citation}
+                          </motion.p>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
+                  {/* 3-Column Plain-Language Price Comparison Strip */}
+                  <div className="mt-3.5 grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
+                      <p className="text-[11px] font-semibold text-zinc-500">
+                        {lang === "hi" ? "अस्पताल ने लिया" : "Hospital charged"}
+                      </p>
+                      <p className="mt-0.5 text-sm font-bold text-zinc-500 line-through tabular-nums sm:text-base">
                         {formatINR(item.billed_amount)}
-                      </span>
-                    )}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-zinc-200 bg-white px-3 py-2">
+                      <p className="text-[11px] font-semibold text-zinc-500">
+                        {lang === "hi" ? "सही कीमत" : "Fair price"}
+                      </p>
+                      <p className="mt-0.5 text-sm font-extrabold text-zinc-900 tabular-nums sm:text-base">
+                        {formatINR(item.fair_amount)}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border-2 border-zinc-900 bg-emerald-200 px-2.5 py-2 sm:px-3">
+                      <p className="text-[11px] font-extrabold text-emerald-950">
+                        {lang === "hi" ? "आपकी बचत" : "You save"}
+                      </p>
+                      <p className="mt-0.5 text-base font-black text-zinc-900 tabular-nums sm:text-lg">
+                        {formatINR(item.overcharge_amount)}
+                      </p>
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -549,36 +737,70 @@ export function AuditReportView({
           </div>
         </section>
 
-        {/* Minimalist Interactive Claim Checklist */}
-        <section className="border-b border-zinc-200 py-6">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-medium text-zinc-900">
-                {t.papersTitle}
-              </h2>
-              <p className="mt-0.5 text-xs text-zinc-500">{t.papersSub}</p>
-            </div>
-            <span className="text-sm font-medium text-zinc-900 tabular-nums">
-              {t.approvalChance}{" "}
+        {/* Big Visual Claim Approval Gauge & Interactive Checklist */}
+        <section className="border-b-2 border-zinc-900/10 py-6">
+          <div className="mb-4">
+            <h2 className="text-base font-extrabold text-zinc-900 sm:text-lg">
+              {t.papersTitle}
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-600 sm:text-sm">
+              {t.papersSub}
+            </p>
+          </div>
+
+          <div className="comic-card-sm mb-4 bg-[#FAF9F7] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-zinc-600">
+                  {t.approvalChance}
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-zinc-800">
+                  {liveApprovalChance >= 75
+                    ? lang === "hi"
+                      ? "बढ़िया! क्लेम पास होने की मज़बूत संभावना है।"
+                      : "Strong chance of claim approval."
+                    : liveApprovalChance >= 50
+                      ? lang === "hi"
+                        ? "अच्छा है — बाकी बचे कागज़ भी जोड़ें।"
+                        : "Good — add the remaining papers below."
+                      : lang === "hi"
+                        ? "क्लेम जमा करने से पहले ज़रूरी कागज़ ज़रूर जोड़ें।"
+                        : "Collect the missing papers before claiming."}
+                </p>
+              </div>
               <motion.span
                 key={liveApprovalChance}
-                initial={{ scale: 0.92 }}
-                animate={{ scale: [0.92, 1.08, 1] }}
+                initial={{ scale: 0.9 }}
+                animate={{ scale: [0.9, 1.08, 1] }}
                 transition={{ duration: 0.22, ease: EASE_ORGANIC }}
-                className={`inline-block ${
+                className={`text-4xl font-black tracking-tight tabular-nums sm:text-5xl ${
                   liveApprovalChance >= 75
                     ? "text-emerald-700"
                     : liveApprovalChance >= 50
                       ? "text-amber-700"
-                      : "text-red-700"
+                      : "text-rose-700"
                 }`}
               >
                 {liveApprovalChance}%
               </motion.span>
-            </span>
+            </div>
+            <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full border-2 border-zinc-900 bg-white">
+              <motion.div
+                initial={false}
+                animate={{ width: `${liveApprovalChance}%` }}
+                transition={{ duration: 0.25, ease: EASE_ORGANIC }}
+                className={`h-full ${
+                  liveApprovalChance >= 75
+                    ? "bg-emerald-500"
+                    : liveApprovalChance >= 50
+                      ? "bg-amber-400"
+                      : "bg-rose-400"
+                }`}
+              />
+            </div>
           </div>
 
-          <div className="divide-y divide-zinc-200 rounded-xl border-2 border-zinc-900 overflow-hidden">
+          <div className="overflow-hidden divide-y-2 divide-zinc-200 rounded-2xl border-2 border-zinc-900 bg-white">
             {report.stg_checks.map((doc) => {
               const checked = attachedDocIds.has(doc.id);
               return (
@@ -586,7 +808,9 @@ export function AuditReportView({
                   key={doc.id}
                   type="button"
                   onClick={() => onToggleDoc(doc.id)}
-                  className="flex min-h-[52px] w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-zinc-50 active:bg-zinc-100/70"
+                  className={`flex min-h-[60px] w-full items-start gap-3 px-4 py-3.5 text-left transition-colors ${
+                    checked ? "bg-emerald-50/50" : "hover:bg-amber-50/40"
+                  }`}
                 >
                   <motion.span
                     animate={
@@ -595,34 +819,38 @@ export function AuditReportView({
                         : { scaleX: 1, scaleY: 1 }
                     }
                     transition={{ duration: 0.16, ease: EASE_ORGANIC }}
-                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
                       checked
-                        ? "border-zinc-900 bg-zinc-900 text-white"
-                        : "border-zinc-300 bg-white"
+                        ? "border-zinc-900 bg-emerald-500 text-white"
+                        : "border-zinc-900 bg-white"
                     }`}
                   >
-                    {checked && <Check className="h-3 w-3" strokeWidth={2} />}
+                    {checked && <Check className="h-3.5 w-3.5" strokeWidth={2.6} />}
                   </motion.span>
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-sm transition-colors ${
+                      className={`text-sm sm:text-base transition-colors ${
                         checked
-                          ? "text-zinc-500 line-through"
-                          : "font-medium text-zinc-900"
+                          ? "font-medium text-zinc-500 line-through"
+                          : "font-bold text-zinc-900"
                       }`}
                     >
                       {localizeDocName(doc, lang)}
                     </p>
-                    <p className="mt-0.5 text-xs text-zinc-500">
+                    <p className="mt-0.5 text-xs text-zinc-600 sm:text-sm">
                       {localizeDocReason(doc, lang)}
                     </p>
                   </div>
                   <span
-                    className={`shrink-0 text-xs tabular-nums ${
-                      checked ? "text-emerald-700" : "text-zinc-400"
+                    className={`shrink-0 rounded-full border border-zinc-900 px-2.5 py-0.5 text-xs font-extrabold tabular-nums ${
+                      checked
+                        ? "bg-emerald-100 text-emerald-900"
+                        : "bg-amber-100 text-zinc-900"
                     }`}
                   >
-                    {checked ? t.ready : `+${doc.risk_impact}%`}
+                    {checked
+                      ? `${t.ready} ✓`
+                      : `+${doc.risk_impact}% ${lang === "hi" ? "मदद" : "boost"}`}
                   </span>
                 </button>
               );
@@ -637,10 +865,10 @@ export function AuditReportView({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={SPRING_TACTILE}
-                className="no-print comic-card-sm mt-4 flex flex-wrap items-center justify-between gap-3 bg-emerald-100 px-4 py-3 text-xs text-zinc-900"
+                className="no-print comic-card-sm mt-4 flex flex-wrap items-center justify-between gap-3 bg-emerald-100 px-4 py-3 text-xs text-zinc-900 sm:text-sm"
               >
                 <div className="flex items-center gap-2 font-bold">
-                  <FileCheck2 className="h-4 w-4 shrink-0 text-emerald-800" strokeWidth={2} />
+                  <FileCheck2 className="h-5 w-5 shrink-0 text-emerald-800" strokeWidth={2} />
                   <span>{t.allPapersReady}</span>
                 </div>
                 <motion.button
@@ -650,7 +878,7 @@ export function AuditReportView({
                   transition={SPRING_TACTILE}
                   onPointerDown={setPointerOriginVars}
                   onClick={(e) => onOpenLetter(capturePointerOrigin(e))}
-                  className="comic-btn origin-surface min-h-[34px] rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-zinc-900"
+                  className="comic-btn origin-surface min-h-[36px] rounded-xl bg-white px-3.5 py-1.5 text-xs font-bold text-zinc-900"
                 >
                   {t.openDisputeLetter}
                 </motion.button>
@@ -659,27 +887,30 @@ export function AuditReportView({
           </AnimatePresence>
         </section>
 
-        {/* Action Plan + Ready-to-Send Billing Desk Message */}
+        {/* Visual Numbered Next Steps + Ready-to-Send Billing Counter Message */}
         <section className="grid grid-cols-1 gap-6 pt-6 md:grid-cols-2">
           <div>
-            <h2 className="text-sm font-medium text-zinc-900">
+            <h2 className="text-base font-extrabold text-zinc-900 sm:text-lg">
               {t.whatToDoNext}
             </h2>
-            <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-zinc-600">
+            <ol className="mt-3 space-y-2.5">
               {actionSteps.map((step, idx) => (
-                <li key={idx} className="flex gap-2.5">
-                  <span className="shrink-0 font-mono text-zinc-400">
-                    {idx + 1}.
+                <li
+                  key={idx}
+                  className="flex items-start gap-3 rounded-xl border-2 border-zinc-900 bg-[#FAF9F7] p-3.5 text-sm leading-relaxed text-zinc-800"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-zinc-900 bg-amber-200 text-xs font-black text-zinc-900">
+                    {idx + 1}
                   </span>
-                  <span>{step}</span>
+                  <span className="pt-0.5">{step}</span>
                 </li>
               ))}
             </ol>
           </div>
 
-          <div className="comic-card-sm bg-[#FAF9F7] p-4">
+          <div className="comic-card-sm bg-[#FAF9F7] p-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-zinc-900">
+              <h2 className="text-base font-extrabold text-zinc-900">
                 {t.messageForDesk}
               </h2>
               <motion.button
@@ -688,7 +919,7 @@ export function AuditReportView({
                 transition={SPRING_TACTILE}
                 onPointerDown={setPointerOriginVars}
                 onClick={handleCopyMessage}
-                className={`comic-btn origin-surface origin-surface-light no-print inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold ${
+                className={`comic-btn origin-surface origin-surface-light no-print inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
                   copiedScript
                     ? "bg-emerald-200 text-zinc-900"
                     : "bg-white text-zinc-900"
@@ -702,19 +933,19 @@ export function AuditReportView({
                       transition={{ duration: 0.2, ease: EASE_ORGANIC }}
                       className="inline-flex"
                     >
-                      <Check className="h-3 w-3 text-emerald-700" strokeWidth={2.2} />
+                      <Check className="h-3.5 w-3.5 text-emerald-700" strokeWidth={2.2} />
                     </motion.span>
                     {t.copied}
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3 w-3" strokeWidth={1.5} />
+                    <Copy className="h-3.5 w-3.5" strokeWidth={1.8} />
                     {t.copy}
                   </>
                 )}
               </motion.button>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-zinc-600">
+            <p className="mt-3 text-sm leading-relaxed text-zinc-800">
               {billingMessage}
             </p>
           </div>

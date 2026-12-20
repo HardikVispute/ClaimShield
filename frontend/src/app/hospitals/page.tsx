@@ -741,36 +741,39 @@ export default function HospitalsFinderPage() {
                   : "bg-emerald-50"
             }`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="comic-pill inline-flex items-center gap-1.5 bg-white px-3 py-1 text-xs font-bold text-zinc-900">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <span className="comic-pill inline-flex items-center gap-1.5 bg-white px-3.5 py-1 text-xs font-extrabold text-zinc-900">
                   {result.urgency === "urgent" && (
                     <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
                   )}
                   {result.urgency === "urgent"
                     ? lang === "hi"
-                      ? "तुरंत इमरजेंसी जांच (एम्बुलेंस उपलब्ध)"
-                      : "Urgent Evaluation Recommended"
+                      ? "तुरंत इमरजेंसी में जाएं"
+                      : "Go to Emergency Now"
                     : result.urgency === "soon"
                       ? lang === "hi"
-                        ? "प्राथमिकता ओपीडी (24–48 घंटे)"
-                        : "Priority Consultation (24–48 hrs)"
+                        ? "1–2 दिन में डॉक्टर को दिखाएं"
+                        : "See a Doctor in 1–2 Days"
                       : lang === "hi"
-                        ? "सामान्य ओपीडी परामर्श"
-                        : "Routine OPD Consultation"}
+                        ? "सामान्य डॉक्टर जांच काफी है"
+                        : "Normal Clinic Visit"}
                 </span>
-                <span className="comic-pill bg-zinc-900 px-3 py-1 text-xs font-bold text-white">
-                  {lang === "hi"
-                    ? result.recommended_department_hi
-                    : result.recommended_department}
-                </span>
+                <h2 className="mt-2.5 text-xl font-black tracking-tight text-zinc-900 sm:text-2xl">
+                  {lang === "hi" ? "सबसे सही डॉक्टर: " : "Best doctor for you: "}
+                  <span className="underline decoration-amber-300 decoration-4 underline-offset-4">
+                    {lang === "hi"
+                      ? result.recommended_department_hi
+                      : result.recommended_department}
+                  </span>
+                </h2>
               </div>
-              <span className="text-xs font-bold text-zinc-700">
+              <span className="rounded-full border-2 border-zinc-900 bg-white px-3 py-1 text-xs font-bold text-zinc-800">
                 {result.location_label}
               </span>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-zinc-900">
+            <p className="mt-3 text-sm leading-relaxed text-zinc-900 sm:text-base">
               {lang === "hi" ? result.triage_summary_hi : result.triage_summary}
             </p>
 
@@ -936,39 +939,39 @@ export default function HospitalsFinderPage() {
                         {lang === "hi" ? h.why_recommended_hi : h.why_recommended}
                       </p>
 
-                      {/* Approx Cost Box */}
-                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border-2 border-zinc-900 bg-white p-3 text-xs">
+                      {/* Approx Cost Box (Big, Plain Numbers) */}
+                      <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl border-2 border-zinc-900 bg-white p-3 text-xs">
                         <div>
-                          <p className="text-[11px] text-zinc-500">
-                            {lang === "hi" ? "ओपीडी शुल्क" : "OPD Fee"}
+                          <p className="text-[11px] font-semibold text-zinc-500">
+                            {lang === "hi" ? "डॉक्टर की फीस" : "Doctor visit"}
                           </p>
-                          <p className="font-bold text-zinc-900 tabular-nums">
+                          <p className="mt-0.5 text-base font-extrabold text-zinc-900 tabular-nums sm:text-lg">
                             {h.costs.opd_fee}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] text-zinc-500">
-                            {lang === "hi" ? "शुरुआती जांच" : "Initial Tests"}
+                          <p className="text-[11px] font-semibold text-zinc-500">
+                            {lang === "hi" ? "शुरुआती जांच" : "Basic tests"}
                           </p>
-                          <p className="font-bold text-zinc-900 tabular-nums">
+                          <p className="mt-0.5 text-base font-extrabold text-zinc-900 tabular-nums sm:text-lg">
                             {h.costs.diagnostics_range}
                           </p>
                         </div>
-                        <div className="col-span-2 border-t border-zinc-200 pt-2">
-                          <p className="text-[11px] text-zinc-500">
+                        <div className="col-span-2 rounded-xl border-2 border-zinc-900 bg-emerald-100 p-2.5">
+                          <p className="text-[11px] font-bold text-emerald-950">
                             {selectedScheme === "PM_JAY"
                               ? lang === "hi"
-                                ? "आयुष्मान भारत अनुमान"
-                                : "Ayushman Bharat Est."
+                                ? "आयुष्मान कार्ड के साथ अनुमानित खर्च"
+                                : "Expected total with Ayushman Bharat"
                               : selectedScheme === "CGHS"
                                 ? lang === "hi"
-                                  ? "CGHS दर अनुमान"
-                                  : "CGHS Tariff Est."
+                                  ? "CGHS के साथ अनुमानित खर्च"
+                                  : "Expected total with CGHS"
                                 : lang === "hi"
-                                  ? "प्राइवेट / बीमा अनुमान"
-                                  : "Private / Insured Est."}
+                                  ? "आपकी योजना के साथ अनुमानित खर्च"
+                                  : "Expected total with your plan"}
                           </p>
-                          <p className="font-bold text-emerald-700 tabular-nums">
+                          <p className="mt-0.5 text-lg font-black text-emerald-900 tabular-nums sm:text-xl">
                             {selectedScheme === "PM_JAY"
                               ? h.costs.pmjay_estimate
                               : selectedScheme === "CGHS"
@@ -996,7 +999,7 @@ export default function HospitalsFinderPage() {
                         <a
                           href={dirUrl}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           className="comic-btn inline-flex items-center gap-1 rounded-xl bg-amber-200 px-3 py-1 text-xs font-bold text-zinc-900"
                         >

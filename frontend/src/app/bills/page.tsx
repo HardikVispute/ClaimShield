@@ -254,23 +254,25 @@ export default function VaultPage() {
         </p>
       </div>
 
-      {/* KPI Strip */}
+      {/* KPI Strip (Total You Can Save Spotlight) */}
       <div className="grid grid-cols-1 gap-3 px-3.5 sm:grid-cols-3 sm:gap-4 sm:px-0">
-        <div className="comic-card-sm p-4">
-          <p className="text-xs text-zinc-500">Audited bills saved</p>
-          <p className="mt-1 text-2xl font-bold text-zinc-900 tabular-nums">
+        <div className="comic-card-sm flex flex-col justify-center bg-white p-4 sm:p-5">
+          <p className="text-xs font-bold text-zinc-600">Bills Checked</p>
+          <p className="mt-1 text-3xl font-black text-zinc-900 tabular-nums">
             {savedAudits.length}
           </p>
         </div>
-        <div className="comic-card-sm bg-sky-100 p-4">
-          <p className="text-xs font-bold text-zinc-900">Medical records stored</p>
-          <p className="mt-1 text-2xl font-bold text-zinc-900 tabular-nums">
+        <div className="comic-card-sm flex flex-col justify-center bg-sky-100 p-4 sm:p-5">
+          <p className="text-xs font-bold text-zinc-900">Saved Health Files</p>
+          <p className="mt-1 text-3xl font-black text-zinc-900 tabular-nums">
             {documents.length}
           </p>
         </div>
-        <div className="comic-card-sm bg-emerald-100 p-4">
-          <p className="text-xs font-bold text-zinc-900">Total overcharges caught</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-800 tabular-nums">
+        <div className="comic-card bg-emerald-200 p-4 sm:p-5">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-950">
+            Total You Can Save
+          </p>
+          <p className="mt-1 text-3xl font-black tracking-tight text-zinc-900 tabular-nums sm:text-4xl">
             {formatINR(totals.saved)}
           </p>
         </div>
